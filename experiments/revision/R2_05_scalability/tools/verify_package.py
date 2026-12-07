@@ -11,7 +11,7 @@ REQUIRED_FILES = (
     'requirements.txt', 'requirements-tested.txt',
     'configs/baseline.json', 'configs/formal.json', 'configs/smoke.json',
     'configs/traffic_couplings.json', 'provenance/original_sources.json',
-    'provenance/integration_fingerprint.json', 'validation/baseline_gate.json',
+    'provenance/integration_fingerprint.json',
     'integration/path_planner_lifelong.py',
 )
 

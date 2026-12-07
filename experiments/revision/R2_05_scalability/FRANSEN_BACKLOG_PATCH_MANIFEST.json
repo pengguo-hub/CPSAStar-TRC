@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "base_reference": "R2_5_results_formal.zip/results_formal/manifest.json",
-  "install": "Add files beside original run.py; replace no existing project files",
+  "install": "Files are located in the experiment directory.",
   "files": [
     {
       "path": "README_FRANSEN_BACKLOG.md",
-      "bytes": 7252,
-      "sha256": "b8fc3a056f22d34cb90ba6188603ca0c1c2540aa84830f6e4e36a5c0309680e8"
+      "bytes": 1977,
+      "sha256": "5685f97e7a18523186fb1c4a31f3f2beb6ee3007893aa593ad4a70108598803f"
     },
     {
       "path": "fransen_backlog_config.json",
@@ -24,29 +24,9 @@
       "sha256": "e50ef7eef779ac125716ea46c11a052858d44809b0f81d12582716d21ff253b5"
     },
     {
-      "path": "fransen_backlog_validation/dry_run_all.log",
-      "bytes": 858,
-      "sha256": "ce42ddc9626b787cd999189bb5287a81420e8b2d631f88f7b32d821991e09d63"
-    },
-    {
-      "path": "fransen_backlog_validation/dry_run_single.log",
-      "bytes": 213,
-      "sha256": "7646f84abe669931fedc8ccf8953d7160dae0c951a2ebc9c44e368393cdca0d9"
-    },
-    {
-      "path": "fransen_backlog_validation/original_package_integrity.log",
-      "bytes": 184,
-      "sha256": "cac9f475400e7dd2ab8b2316de428360eb63c1bbff3459a4aee4f69765b7143e"
-    },
-    {
       "path": "fransen_backlog_validation/reference_trial_runtime_check.json",
       "bytes": 2387,
       "sha256": "4517e79e1169eddfec739c794c5377dd574c47d53af43e1dc90c06d0d78273e5"
-    },
-    {
-      "path": "fransen_backlog_validation/small_interface_native.log",
-      "bytes": 2100,
-      "sha256": "e888b63739e0cc6f3324249bfb8379865970fea6d76a60b35852cc3ba09f8235"
     },
     {
       "path": "fransen_backlog_validation/small_interface_result.json",
@@ -60,8 +40,8 @@
     },
     {
       "path": "run_fransen_backlog.py",
-      "bytes": 13520,
-      "sha256": "a842f320196a771db157441a4fc7f886d5c2967aeed869341c8bcb1cbd40d0e8"
+      "bytes": 13679,
+      "sha256": "4ec5b738d2284ff1bd30a7478ea2e201e274d8a8d1f58d9e4230fb8975d2ca32"
     }
   ]
 }

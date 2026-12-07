@@ -14,7 +14,7 @@ class Recorder:
         self.ledger={r['id']:dict(r,first_assignment=None,completion=None,assignments=0,
             queue_wait=0.,assigned_wait=0.,movement_time=0.,second_phase_count=0,requeues=0)
             for r in workload['requests']}
-        self.events=[];self.trace=[];self.frames=[dict(time=0.,positions=workload['initial_positions'])]
+        self.events=[];self.trace=[]
         self.rollbacks=0;self.priority_swaps=0;self.pending_frame=None
 
     def initial_queue(self):
@@ -65,7 +65,6 @@ class Recorder:
         for aid,rid in f['assigned'].items():
             if tuple(p.agv_positions[aid])==tuple(f['positions'][aid]):self.ledger[rid]['assigned_wait']+=dt
             else:self.ledger[rid]['movement_time']+=dt
-        self.frames.append(dict(time=p.current_time,positions={a:list(pos) for a,pos in p.agv_positions.items()}))
         if self.checkpoint and len(self.trace)%10==0:
             write_json(self.checkpoint,self.results(p,status='checkpoint',compute_exposure=False))
 
@@ -106,4 +105,4 @@ class Recorder:
         if status=='completed' and not (row['task_ledger_valid'] and row['completed_horizon']):row['status']='invalid'
         row['queue_wait_all_arrived']=avg([r['queue_wait'] for r in arrived])
         row['assigned_wait_all_arrived']=avg([r['assigned_wait'] for r in arrived])
-        return dict(row=row,requests=arrived,events=self.events,queue_trace=self.trace,executed_frames=self.frames)
+        return dict(row=row,requests=arrived,events=self.events,queue_trace=self.trace)

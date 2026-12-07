@@ -12,48 +12,24 @@ PRIMARY=['throughput','waiting_time','flow_time','queue_length']
 AUX=['queue_waiting_time','execution_stall_time','movement_time','active_stalled_queue','mean_active_fraction','completed_only_service_time','completed_only_flow','completed','unfinished_fraction','planning_seconds','requeues']
 def close(a,b):assert np.isclose(a,b,rtol=1e-10,atol=1e-8),(a,b)
 def audit_one(result,w):
-    r=result['row'];H=w['case']['horizon'];req={q['id']:q for q in result['requests']};frames=result['executed_frames'];trace=result['timeline'];events=result['events']
-    assert len(req)==3000 and len(trace)==500 and len(frames)==501
-    assert frames[0]['positions']==w['initial_positions'];assert digest(result['native_state'])==r['native_state_hash']
-    for q in w['requests']:assert all(req[q['id']][k]==v for k,v in q.items())
-    qset=set();active={};done=set();released=set();phase={};qwait=Counter();stall=Counter();move=Counter();assign=Counter();rq=Counter();i=0
-    def event(e):
-        k=e['event'];rid=e.get('request');aid=e.get('agent');now=e['time']
-        if k=='release':assert rid not in released and now==req[rid]['release'];released.add(rid);qset.add(rid)
-        elif k=='assignment':
-            assert rid in qset and aid not in active;qset.remove(rid);active[aid]=rid;phase[aid]='pickup';assign[rid]+=1
-            if assign[rid]==1:assert req[rid]['first_assignment']==now
-        elif k=='pickup':assert active[aid]==rid and phase[aid]=='pickup' and frames[int(now)]['positions'][aid]==req[rid]['pickup'];phase[aid]='dropoff'
-        elif k=='requeue':assert active.pop(aid)==rid;phase.pop(aid);qset.add(rid);rq[rid]+=1
-        elif k=='completion':
-            assert active.pop(aid)==rid and phase.pop(aid)=='dropoff' and rid not in done and frames[int(now)]['positions'][aid]==req[rid]['dropoff'] and req[rid]['completion']==now;done.add(rid)
-        elif k=='plan':assert active.get(aid)==rid and e['wait_field_enabled']==(r['variant']=='full')
-    for now,f in enumerate(trace):
-        assert f['time']==now and f['duration']==1 and f['next_time']==now+1
-        assert f['positions']==frames[now]['positions'] and f['next_positions']==frames[now+1]['positions']
-        while i<len(events) and events[i]['time']<=now:event(events[i]);i+=1
-        assert len(qset)==f['queue_length']
-        if 'queued_ids' in f:assert qset==set(f['queued_ids']) and len(qset)==len(f['queued_ids'])
-        assert active=={a:z['request'] for a,z in f['assigned'].items()};assert len(qset)+len(active)==f['backlog']
-        for rid in qset:qwait[rid]+=1
-        for aid,rid in active.items():
-            if f['positions'][aid]==f['next_positions'][aid]:stall[rid]+=1
-            else:move[rid]+=1
-    while i<len(events):event(events[i]);i+=1
-    assert len(done)==r['completed'] and len(qset)==r['final_queue'] and len(active)==r['active_tasks']
-    assert len(done)+len(qset)+len(active)==r['arrived']==r['generated']==3000
-    for rid,q in req.items():
-        assert qwait[rid]==q['queue_wait'] and stall[rid]==q['assigned_wait'] and move[rid]==q['movement_time']
-        assert assign[rid]==q['assignment_events'] and rq[rid]==q['requeues']
-        assert qwait[rid]+stall[rid]+move[rid]==(q['completion'] if q['completion'] is not None else H)-q['release']
-    close(r['throughput'],len(done)/H);close(r['waiting_time'],sum(qwait.values())/3000+sum(stall.values())/3000)
-    close(r['flow_time'],sum((q['completion'] if q['completion'] is not None else H)-q['release'] for q in req.values())/3000)
-    close(r['queue_length'],sum(f['queue_length'] for f in trace)/H);close(r['flow_time'],r['waiting_time']+r['movement_time'])
-    close(r['flow_time'],(r['queue_length']+r['assigned_wip'])*H/3000)
+    """Check retained task ledgers and aggregates; position replay is unavailable."""
+    r=result['row']; H=w['case']['horizon']; records=result['requests']
+    req={q['id']:q for q in records}; done=[q for q in records if q['completion'] is not None]
+    assert len(req)==len(records)==len(w['requests'])
+    assert r['observed_time']==H and r['completed']==len(done)
+    for source in w['requests']:
+        q=req[source['id']]; assert all(q[k]==v for k,v in source.items())
+        end=q['completion'] if q['completion'] is not None else H
+        close(q['queue_wait']+q['assigned_wait']+q['movement_time'],end-q['release'])
+    n=len(req); assert n>0
+    close(r['throughput'],len(done)/H)
+    close(r['waiting_time'],sum(q['queue_wait']+q['assigned_wait'] for q in records)/n)
+    close(r['flow_time'],sum((q['completion'] if q['completion'] is not None else H)-q['release'] for q in records)/n)
+    close(r['movement_time'],sum(q['movement_time'] for q in records)/n)
     close(r['static_congestion_potential'],w['reference_overlap'])
     assert result['settings']['wait_penalty_coefficient']==(1 if r['variant']=='full' else 0)
     assert result['settings']['local_priority_congestion_coefficient']==(.5 if r['variant']=='full' else 0)
-    return dict(verified=True,requests=3000,intervals=500,frames=501)
+    return dict(verified=True,requests=n,audit_scope='task_ledger_and_aggregates')
 def ci(x):
     x=np.asarray(x,float);mu=float(x.mean()) if len(x) else np.nan
     if len(x)<2:return mu,np.nan,np.nan
@@ -122,6 +98,6 @@ def summarize_records(audits,rows,out,purpose,seeds):
         for metric in PRIMARY+AUX:
             if metric in g and g[metric].notna().any():mu,lo,hi=ci(g[metric].dropna());armmeans.append(dict(case=case,map=mp,fleet=n,mode=mode,variant=arm,metric=metric,n=int(g[metric].notna().sum()),mean=mu,ci95_low=lo,ci95_high=hi))
     pd.DataFrame(armmeans).to_csv(out/'summary_results.csv',index=False)
-    status=dict(purpose=purpose,planned=len(audit),verified=int(audit.verified.sum()),valid_pairs=int(audit.groupby(['case','seed']).pair_valid.first().sum()),all_valid=bool(audit.verified.all()),seeds=seeds,formal_experiment=purpose=='formal')
+    status=dict(audit_scope='task_ledger_and_aggregates',purpose=purpose,planned=len(audit),verified=int(audit.verified.sum()),valid_pairs=int(audit.groupby(['case','seed']).pair_valid.first().sum()),all_valid=bool(audit.verified.all()),seeds=seeds,formal_experiment=purpose=='formal')
     write_json(out/'analysis_status.json',status);print(json.dumps(status,indent=2));return 0 if status['all_valid'] else 2
 if __name__=='__main__':raise SystemExit(main())

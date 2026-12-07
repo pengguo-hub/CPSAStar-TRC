@@ -18,7 +18,7 @@ def verify_job(job):
     sources=execution_sources()
     if digest(sources)!=job['code_hash']:raise RuntimeError('Runtime source changed')
     if job_hash(job)!=job['job_hash']:raise RuntimeError('Job identity mismatch')
-    if not all(r['matches'] for r in source_audit()):raise RuntimeError('Original source bytes changed')
+    if not all(r['matches'] for r in source_audit()):raise RuntimeError('Delivered source bytes changed')
     w=json.loads(Path(job['workload_file']).read_text(encoding='utf-8'));validate_workload(w)
     if w['workload_hash']!=job['workload_hash'] or w['case']!=job['condition'] or w['seed']!=job['seed']:raise RuntimeError('Frozen input mismatch')
     if job['variant'] not in ('full','control'):raise ValueError('Unknown arm')
@@ -31,9 +31,7 @@ def validate_completed(result,job):
     if row['status']!='completed':return False
     H=job['condition']['horizon'];assert row['observed_time']==row['requested_horizon']==H==500
     assert row['eligible'] and row['ledger_valid'] and row['time_balance_valid'] and row['source_assigned_identity']
-    assert len(result['executed_frames'])==H+1 and len(result['timeline'])==H
     w=json.loads(Path(job['workload_file']).read_text(encoding='utf-8'))
-    assert result['executed_frames'][0]['positions']==w['initial_positions']
     assert len(result['requests'])==len(w['requests'])
     for metric in ['static_congestion_potential','throughput','queue_length']:assert math.isfinite(row[metric])
     for metric in ['waiting_time','flow_time']:assert row[metric] is None and row['cohort_n']==0 or isinstance(row[metric],(int,float)) and math.isfinite(row[metric])

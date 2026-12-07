@@ -147,27 +147,6 @@ def get_neighbors(grid: Grid, coord: Coord) -> list[Coord]:
     return neigh
 
 
-def save_configs_for_visualizer(configs: Configs, filename: str) -> None:
-    """Save solution configurations for visualization.
-
-    Exports the solution in a format compatible with mapf-visualizer tool.
-
-    Args:
-        configs: List of configurations, where each configuration is a list
-            of agent positions (y, x) at a timestep.
-        filename: Output file path.
-
-    Example:
-        >>> configs = [[(0, 0), (1, 1)], [(0, 1), (1, 2)]]
-        >>> save_configs_for_visualizer(configs, "output.txt")
-    """
-    dirname = os.path.dirname(filename)
-    if len(dirname) > 0:
-        os.makedirs(dirname, exist_ok=True)
-    with open(filename, "w") as f:
-        for t, config in enumerate(configs):
-            row = f"{t}:" + "".join([f"({x},{y})," for (y, x) in config]) + "\n"
-            f.write(row)
 
 
 def validate_mapf_solution(

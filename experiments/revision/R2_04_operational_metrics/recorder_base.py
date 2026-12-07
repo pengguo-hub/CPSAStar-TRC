@@ -139,7 +139,7 @@ class Recorder:
             observer_seconds=self.overhead_seconds,assignment_observer_seconds=self.callback_seconds.get('on_assignment',0.),
             complete_horizon=complete,ledger_valid=ledger_ok,source_assigned_identity=assigned_ok,time_balance_valid=time_balance_ok)
         write_json(self.out/'requests.json',realized)
-        for name,records in [('events',self.events),('timeline',self.timeline),('segment_calls',self.segment_calls)]:
+        for name,records in [('events',self.events),('segment_calls',self.segment_calls)]:
             with gzip.open(self.out/(name+'.jsonl.gz'),'wt',encoding='utf-8') as f:
                 for record in records:f.write(json.dumps(record,ensure_ascii=False,separators=(',',':'))+'\n')
         return row

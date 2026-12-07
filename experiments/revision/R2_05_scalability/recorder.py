@@ -118,8 +118,6 @@ class Recorder:
                         for e2 in bycell[tuple(e['node'])] if e2['agent']!=e['agent'] and abs(e2['time']-e['time'])<=h]
             evidence.append(dict(e,encounter=bool(neighbours),other_arrivals=neighbours))
         numerator=sum(x['encounter'] for x in evidence);denominator=len(evidence)
-        write_json(self.out/'traffic_evidence.json',dict(headway_radius=h,endpoint_buffer=sorted(map(list,excluded)),
-                   encounters=evidence,numerator=numerator,denominator=denominator))
         return dict(traffic_encounter_rate=numerator/denominator if denominator else None,
                     traffic_encounter_moves=numerator,traffic_eligible_moves=denominator,
                     traffic_reference_overlap=spec['levels'][self.w['case']['traffic_coupling']]['reference_overlap'])
@@ -164,7 +162,7 @@ class Recorder:
             complete_horizon=complete,ledger_valid=ledger_ok,source_assigned_identity=assigned_ok,time_balance_valid=time_balance_ok)
         row.update(self.traffic_metrics(p.grid,end))
         write_json(self.out/'requests.json',realized)
-        for name,records in [('events',self.events),('timeline',self.timeline),('segment_calls',self.segment_calls)]:
+        for name,records in [('events',self.events),('segment_calls',self.segment_calls)]:
             with gzip.open(self.out/(name+'.jsonl.gz'),'wt',encoding='utf-8') as f:
                 for record in records:f.write(json.dumps(record,ensure_ascii=False,separators=(',',':'))+'\n')
         return row

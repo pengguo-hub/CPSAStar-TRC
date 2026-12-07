@@ -55,8 +55,6 @@
 
 只有完整到达 T=500 且原任务账本能核对的运行进入对应完整性能均值；失败、中断、未结束单列并保留。每个条件报告有效 n 和计划 n；不能把未运行视作 0，也不能把无耗时记录视作 0 秒。
 
-原生入口保留原运行函数，不插入逐步回调。扩展入口通过最小接口记录完整事件和轨迹，下列新增指标只用于接入版，不从原native日志推造时间戳。
-
 ## 5. 当前接入版的完整指标
 
 原循环在t=0,…,499执行500个单位推进区间，完成事件在区间结束计数，t=500完成仍计入。开放输入在每轮原分配前释放，release∈[0,499]；全程无预热。令R为实际释放数，C为完成数。
@@ -98,3 +96,5 @@ traffic_encounter_rate分母为移动车辆到达非服务点邻域格点的次�
 独立样本单位为seed，正式每条件计划5。只纳入500步完整且原记录审计通过、purpose/hash正确、正常退出的trial。缺测不填0；同seed重试仅第一个合格尝试进入均值，旧尝试保留。n=0无均值；n=1无SD/CI；n≥2用sample SD(ddof=1)和mean ± t(.975,n−1)·SD/√n。区间不人为截在[0,1]；小样本区间可越界，保持原口径解读。
 
 paired_contrasts.csv记录同seed的other−baseline、95% t区间、双侧精确sign-flip检验及每维度内跨所列主要指标的Holm校正。n=5双侧最小原始p=.0625，不得据此声称p<.05显著性。配对检验依赖差值符号交换假定；优先解读效应量和不确定性。区间仅涵盖当前协议的种子变化，不覆盖未知硬件或模型偏差。
+
+Task accounting and event timestamps support the reported completion, waiting and flow-time measures. Queue and timing statistics are computed by the recorder.

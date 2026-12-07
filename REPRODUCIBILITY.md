@@ -23,9 +23,7 @@ These commands compile/import source, analyze saved results, index result files,
 
 The submitted `figures/` directory contains 15 PDFs selected and named by the author. Current filenames are listed in [docs/FIGURE_TABLE_MAP.md](docs/FIGURE_TABLE_MAP.md). R2.02 and a separate omega-interaction figure are not included in this selection; their saved data and plotting code remain in the repository.
 
-Plotting code retains its original output paths and naming conventions. Running a plotting command may create additional directories and PDFs/PNGs and does not automatically rename its outputs to the submitted filenames. Replot in a working copy to preserve the submission figure selection. This documentation update does not establish pixel-level or numerical identity between an author-provided PDF and a regenerated plot.
-
-
+Plotting code retains its original output paths and naming conventions. Running a plotting command may create additional directories and PDFs/PNGs and does not automatically rename its outputs to the submitted filenames. Replot in a working copy to preserve the submission figure selection. The figure table identifies the submitted PDFs and the corresponding plotting entry points.
 
 | Target | Command |
 |---|---|
@@ -46,7 +44,6 @@ Plotting code retains its original output paths and naming conventions. Running 
 
 `python scripts/replot.py all` runs eleven revision plotting jobs, including R2.02 CI and R2.03 omega. It automatically uses the core-CSV R2.07 path when the large payload archive is absent. The core-CSV R2.07 wrapper reuses supplied effect/figure functions and checks all240 rows, but does not re-read request-level payloads. Error bars retain each supplied script's convention; R1 retry uses CI columns. R2.02 reconstruction explicitly uses sample SD. Font fallback can change rendering; Times New Roman was unavailable.
 
-
 ## Running experiments
 
 These commands launch experiments. Use experiment-specific README files to prepare inputs and dependencies before running them.
@@ -62,16 +59,13 @@ These commands launch experiments. Use experiment-specific README files to prepa
 - R2.03 omega: from that directory’s `R2_03_omega_interactions` subfolder, `python run_omega_interactions.py --seeds 5 --seed-start 10000 --output ../../../../../outputs/R2_03_omega_new`.
 - R2.04 saved seeds: `python -m experiments.revision.R2_04_operational_metrics.run --formal --suite all --seeds 5 --seed-start 39 --output outputs/R2_04_new`.
 - R2.05 standard cases: `python -m experiments.revision.R2_05_scalability.run --formal --output outputs/R2_05_base_new`.
-- R2.05 Fransen replacement: `python -m experiments.revision.R2_05_scalability.run_fransen_backlog --all --output outputs/R2_05_fransen_new`.
+- R2.05 Fransen backlog: `python -m experiments.revision.R2_05_scalability.run_fransen_backlog --all --output outputs/R2_05_fransen_new`.
 - R2.07 saved subset: `python -m experiments.revision.R2_07_factorial_ablation.run --formal --seeds 5 --seed-start 42 --output outputs/R2_07_new`.
 
-R2.05's final archive contains15 Fransen200/backlog3000/horizon500 replacements. The standard runner's older Fransen cases differ; the replacement runner and replacement audit are authoritative. No automatic merge procedure is invented. R2.07's default config plans30 seeds/1,440 trials; the saved evidence is5 seeds/240 trials. Neither config was silently rewritten.
+R2.05 includes 55 standard cases and 15 Fransen trials with 200 AGVs, 3,000 initial tasks and a 500-step horizon. Use `run_fransen_backlog` for the Fransen conditions. R2.07 provides five saved seeds and 240 result rows; its default configuration supports 30 seeds and 1,440 planned trials.
 
-Historical result code_hash/execution_hash values identify historical execution. Public manifests carry repackaged hashes plus supplied hashes. Raw historical metadata remains untouched.
+Historical result code_hash/execution_hash values identify historical execution. Source manifests identify the packaged files; result metadata identifies the code used for the recorded runs.
 
+## File integrity
 
-## Optional file checksums
-
-A root-level `SHA256SUMS.txt` is optional and is not required by the experiment, analysis, or plotting entry points. This submission configuration does not require it or include `python scripts/verify_hashes.py` in the workflow. If an older copy remains after replacing figures or documentation, remove it or regenerate it before using that optional checker.
-
-This applies only to the root-level file checksum list. Preserve historical `code_hash`, `source_digest`, source-verification manifests, and hashes in raw experimental records.
+Experiment package manifests identify the supplied code and configuration files. Run the corresponding package and source verifiers from the repository root. Result-level `code_hash` and `execution_hash` values identify the recorded execution.

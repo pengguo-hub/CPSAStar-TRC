@@ -26,4 +26,4 @@
 |code_hash,execution_hash|Historical execution identity, not portable source hash|
 |summary n,runs,num_seeds|Reported aggregate sample count; not raw seed observations|
 
-RESULTS_MANIFEST records each expanded result's hash,size,granularity,columns,rows,seeds. Observed condition tables are in statistics. Historical local paths in immutable provenance are nonexecuted evidence.
+RESULTS_MANIFEST records each expanded result's hash,size,granularity,columns,rows,seeds. Observed condition tables are in statistics. Execution metadata may contain local paths from the recorded runs.

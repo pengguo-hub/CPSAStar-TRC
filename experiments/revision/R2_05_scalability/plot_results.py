@@ -73,7 +73,7 @@ def main():
     from experiments.revision.R2_05_scalability.common import ROOT
     s=read_json(ROOT/'configs/traffic_couplings.json');ref=[s['levels'][k]['reference_overlap'] for k in ['dispersed','intermediate','shared']]
     axes[0].bar(range(3),ref,color=['#e6b8b8','#dd8e8e',COLOR],width=.55);axes[0].set_ylabel('Reference interior path overlap');axes[0].set_title('(a) Controlled geometric input')
-    point_series(axes[1],names,lookup,'traffic_encounter_rate');axes[1].set_ylabel('Realized encounter fraction\n(short headway)');axes[1].set_title('(b) Measured trajectory response')
+    point_series(axes[1],names,lookup,'traffic_encounter_rate');axes[1].set_ylabel('Realized encounter fraction\n(short headway)');axes[1].set_title('(b) Measured traffic response')
     for ax in axes:ax.set_xticks(range(3));ax.set_xticklabels(ticks);ax.grid(axis='y',ls=':',lw=.5);ax.set_axisbelow(True)
     ns=[lookup.get((n,'traffic_encounter_rate'),{}).get('n','0') for n in names]
     fig.suptitle(('VALIDATION ONLY · ' if validation else '')+'Traffic-demand manipulation and realized interactions',fontsize=12,y=.98)

@@ -34,6 +34,4 @@ class Recorder(LifecycleRecorder):
             planning_failure_fraction=self.plan_failures/self.plan_attempts if self.plan_attempts else None,
             physical_validation_performed=False,persistent_hold_fix_applied=False)
         # Primary exposure variable is precomputed OD overlap, not post-run positions.
-        frames=[dict(time=f['time'],positions=f['positions']) for f in self.timeline]
-        if self.timeline:frames.append(dict(time=end,positions=self.timeline[-1]['next_positions']))
-        return dict(row=row,requests=req,events=self.events,timeline=self.timeline,executed_frames=frames)
+        return dict(row=row,requests=req,events=self.events)

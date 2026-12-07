@@ -1,4 +1,4 @@
-"""Import-only compatibility for byte-identical sources from experiment.zip.
+"""Import compatibility for the delivered Lifelong source derivative.
 
 No planner subclass, monkey patch, input replacement, or simulation loop.
 """

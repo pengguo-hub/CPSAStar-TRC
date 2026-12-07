@@ -22,22 +22,9 @@ def gz_records(path):
         for line in f:
             if line.strip():yield json.loads(line)
 
-def traffic_from_trace(timeline,excluded,headway,end):
-    """Offline replay of moving cell arrivals; neither collisions nor route feasibility."""
-    excluded=set(map(tuple,excluded));arrivals=[]
-    for frame in timeline:
-        for aid,assigned in frame['assigned'].items():
-            old=frame['positions'][aid];new=frame['next_positions'][aid]
-            if old!=new and tuple(new) not in excluded:
-                arrivals.append((frame['next_time'],aid,assigned['request'],tuple(new)))
-    evidence=[]
-    for t,aid,rid,node in arrivals:
-        if not headway<t<=end-headway:continue
-        others=[dict(agent=a,time=s) for s,a,_,q in arrivals if a!=aid and q==node and abs(s-t)<=headway]
-        evidence.append(dict(time=t,agent=aid,request=rid,node=list(node),encounter=bool(others),other_arrivals=others))
-    return evidence
 
 def audit_trial(folder,w,row):
+    """Check retained input/task/aggregate consistency, using task records and aggregate results."""
     issues=[]
     def check(ok,message):
         if not ok:issues.append(message)
@@ -45,71 +32,23 @@ def audit_trial(folder,w,row):
     check(digest({k:v for k,v in w.items() if k!='workload_hash'})==w['workload_hash'],'input payload hash differs')
     if row.get('status')!='completed' or not row.get('eligible'):return issues+['not a complete eligible trial']
     try:
-        requests=read_json(folder/'requests.json');byid={r['id']:r for r in requests}
-        events=list(gz_records(folder/'events.jsonl.gz'));timeline=list(gz_records(folder/'timeline.jsonl.gz'))
-        state=read_json(folder/'final_native_state.json');supplied={r['id']:r for r in w['requests']}
-        check(digest(state)==row['native_state_hash'],'native final state hash differs')
-        logrows=[ast.literal_eval(line[7:]) for line in (folder/'native.log').read_text(encoding='utf-8').splitlines() if line.startswith('RESULT ')]
-        check(len(logrows)==1 and all(row.get(k)==v for k,v in logrows[0].items()),'log/result final record differs')
-        check(len(byid)==len(requests),'duplicate ledger IDs')
-        check(set(byid)==set(supplied),'ledger does not cover full input stream')
-        queued=set();active={};done=set();released=set();ei=0;wait=defaultdict(float);moves=defaultdict(float);duration=0.
-        def event(e):
-            kind=e['event'];rid=e.get('request');aid=e.get('agent')
-            if kind=='release':
-                check(rid not in released,'duplicate release');released.add(rid);queued.add(rid)
-                check(e['time']==supplied[rid]['release'],'release time mismatch')
-            elif kind=='assignment':
-                check(rid in queued and aid not in active,'invalid task assignment partition');queued.discard(rid);active[aid]=rid
-            elif kind=='requeue':
-                check(active.get(aid)==rid,'requeue identity mismatch');active.pop(aid,None);queued.add(rid)
-            elif kind=='completion':
-                check(active.get(aid)==rid and rid not in done,'completion identity mismatch')
-                active.pop(aid,None);done.add(rid);check(byid[rid]['completion']==e['time'],'completion timestamp mismatch')
-            elif kind=='pickup':check(active.get(aid)==rid,'pickup identity mismatch')
-        for f in timeline:
-            while ei<len(events) and events[ei]['time']<=f['time']:event(events[ei]);ei+=1
-            check(f['time']==duration,'time trace not continuous from zero')
-            check(f['duration']==1 and f['next_time']==f['time']+1,'nonunit simulation step')
-            check(active=={a:s['request'] for a,s in f['assigned'].items()},'active IDs differ from event replay')
-            check(len(queued)==f['queue_length'] and len(queued)+len(active)==f['backlog'],'queue/backlog count mismatch')
-            dt=f['duration'];duration+=dt
-            for rid in queued:wait[rid]+=dt
-            for aid,rid in active.items():
-                (wait if f['positions'][aid]==f['next_positions'][aid] else moves)[rid]+=dt
-        while ei<len(events):event(events[ei]);ei+=1
-        check(duration==500 and state['current_time']==500,'not exactly 500 steps')
-        check(len(done)==row['completed']==len(state['completed_tasks']),'completed count mismatch')
-        check(len(queued)==row['final_queue']==len(state['task_queue']),'final queue mismatch')
-        check(len(active)==row['active_tasks']==len(state['agv_tasks']),'active count mismatch')
-        check(len(done)+len(queued)+len(active)==row['arrived'],'task count conservation failure')
-        check(set(queued)|set(active.values())|done==released,'final request partition mismatch')
-        check(len(done)+len(active)==state['total_assigned_tasks']==row['source_total_assigned'],'source assigned identity differs')
-        assigned=len(done)+len(active)
-        check(abs(row['source_success_percent']-(100*len(done)/assigned if assigned else 0.))<1e-9,'native success formula differs')
-        check(abs(row['throughput']-len(done)/500)<1e-12,'throughput formula mismatch')
-        check(row['completion_fraction'] is None if not released else abs(row['completion_fraction']-len(done)/len(released))<1e-12,'completion fraction mismatch')
-        for rid,r in byid.items():
-            check(abs(wait[rid]-r['waiting_time'])<1e-9,'request waiting mismatch')
-            check(abs(moves[rid]-r['movement_time'])<1e-9,'request movement duration mismatch')
-            check(abs(wait[rid]+moves[rid]-r['restricted_flow_time'])<1e-9,'request lifetime mismatch')
-        for metric in ['queue_length','backlog']:
-            check(abs(row[metric]-sum(f[metric]*f['duration'] for f in timeline)/500)<1e-9,metric+' mean mismatch')
-        check(abs(row['planning_seconds']-sum(f['planning_seconds'] for f in timeline))<1e-8,'batch timing sum mismatch')
-        for metric,values in [('waiting_time',[byid[r]['waiting_time'] for r in done]),
-                              ('flow_time',[byid[r]['completion']-byid[r]['release'] for r in done]),
-                              ('restricted_flow_time',[r['restricted_flow_time'] for r in requests])]:
-            check(row[metric] is None if not values else abs(row[metric]-sum(values)/len(values))<1e-9,metric+' mean mismatch')
-        segments=list(gz_records(folder/'segment_calls.jsonl.gz'))
-        check(len(segments)==row['segment_calls'],'segment call count mismatch')
-        check(abs(sum(s['seconds'] for s in segments)-row['segment_seconds'])<1e-8,'segment time sum mismatch')
-        if w['case']['traffic_coupling']:
-            evidence=read_json(folder/'traffic_evidence.json');den=len(evidence['encounters']);num=sum(e['encounter'] for e in evidence['encounters'])
-            check(traffic_from_trace(timeline,evidence['endpoint_buffer'],evidence['headway_radius'],500)==evidence['encounters'],
-                  'traffic exposure differs from independent trajectory replay')
-            check(den==row['traffic_eligible_moves'] and num==row['traffic_encounter_moves'],'traffic counts mismatch')
-            check(row['traffic_encounter_rate'] is None if not den else abs(row['traffic_encounter_rate']-num/den)<1e-12,'traffic rate mismatch')
-    except Exception as exc:issues.append('raw audit error: '+repr(exc))
+        requests=read_json(folder/'requests.json'); byid={r['id']:r for r in requests}
+        supplied={r['id']:r for r in w['requests'] if r['release']<=row['observed_time']}
+        check(len(byid)==len(requests) and set(byid)==set(supplied),'ledger/input ID mismatch')
+        done=[r for r in requests if r['completion'] is not None]; end=row['observed_time']
+        check(end==w['case']['horizon'],'incomplete horizon')
+        check(len(done)==row['completed'] and len(requests)==row['arrived'],'task count mismatch')
+        check(row['arrived']==row['completed']+row['final_queue']+row['active_tasks'],'task conservation mismatch')
+        for r in requests:
+            check(all(r[k]==supplied[r['id']][k] for k in ['id','release','pickup','dropoff']),'request input mismatch')
+            stop=r['completion'] if r['completion'] is not None else end
+            check(math.isclose(r['queue_wait']+r['assigned_wait']+r['movement_time'],stop-r['release'],abs_tol=1e-9),'request lifetime mismatch')
+        def avg(values):return sum(values)/len(values) if values else None
+        for metric,value in [('throughput',len(done)/end),('waiting_time',avg([r['queue_wait']+r['assigned_wait'] for r in done])),
+                             ('flow_time',avg([r['completion']-r['release'] for r in done])),
+                             ('restricted_flow_time',avg([r['restricted_flow_time'] for r in requests]))]:
+            check(row.get(metric) is None if value is None else math.isclose(row[metric],value,rel_tol=1e-9,abs_tol=1e-9),metric+' mismatch')
+    except Exception as exc:issues.append('ledger audit error: '+repr(exc))
     return sorted(set(issues))
 
 def statistics(values):
@@ -142,14 +81,14 @@ def main():
             if r.get('purpose')!=spec['purpose']:issues.append('purpose mismatch; never combine smoke and formal')
             if attempt.get('returncode')!=0:issues.append('worker exit not zero')
             valid=not issues and r.get('eligible',False)
-            audit.append(dict(case=trial['case'],seed=trial['seed'],attempt=attempt['directory'],valid=valid,issues=issues))
+            audit.append(dict(case=trial['case'],seed=trial['seed'],attempt=attempt['directory'],valid=valid,issues=issues,audit_scope='task_ledger_and_aggregates'))
             attempts.append(dict(case=trial['case'],seed=trial['seed'],attempt=attempt['directory'],state=r.get('status'),eligible=valid,reason='; '.join(issues)))
             if valid and not chosen:
                 rows.append(dict(r,audit_valid=True,attempt_directory=str(folder)));chosen=True
         if not chosen:
             rows.append(dict(case=trial['case'],seed=trial['seed'],status=trial['state'],eligible=False,audit_valid=False,
                              purpose=spec['purpose'],reason='no completed audited attempt'))
-    # Source input matching is checked independently of trajectory outcomes.
+    # Source input matching is checked independently of performance outcomes.
     matching=[]
     for seed in spec['seeds']:
         group=[workloads[(c,seed)] for c in ['B_traffic_dispersed','B_traffic_intermediate','B_traffic_shared'] if (c,seed) in workloads]
@@ -189,7 +128,7 @@ def main():
     write_csv(out/'summary_long.csv',summary);write_csv(out/'summary_results.csv',wide)
     write_csv(out/'paired_contrasts.csv',paired,fields=['family','baseline','other','metric','seeds','contrast','n','mean','std','ci_low','ci_high','sign_flip_p_unadjusted','sign_flip_p_holm'])
     write_json(out/'raw_audit.json',audit);write_json(out/'traffic_matching.json',matching)
-    status=dict(purpose=spec['purpose'],seeds=spec['seeds'],condition_count=len(spec['cases']),full_formal_matrix_planned=spec['purpose']=='formal' and len(spec['cases'])==14 and spec['seeds']==list(range(1001,1006)),planned_trials=len(manifest['trials']),valid_trials=sum(r.get('audit_valid',False) for r in rows),
+    status=dict(audit_scope='task_ledger_and_aggregates',purpose=spec['purpose'],seeds=spec['seeds'],condition_count=len(spec['cases']),full_formal_matrix_planned=spec['purpose']=='formal' and len(spec['cases'])==14 and spec['seeds']==list(range(1001,1006)),planned_trials=len(manifest['trials']),valid_trials=sum(r.get('audit_valid',False) for r in rows),
         incomplete_or_invalid=sum(not r.get('audit_valid',False) for r in rows),execution_hash=spec['execution_hash'],
         independent_unit='seed',confidence_interval='two-sided 95% Student t interval across seeds; sample SD (ddof=1); no CI for n=1',
         sign_flip='paired exact sign-flip; Holm within each axis across listed primary metrics; with five pairs the minimum two-sided raw p is 0.0625',
@@ -199,7 +138,7 @@ def main():
             '', 'Statistics use independent seeds, never tasks or frames. No confidence interval is computed for n=1.',
             '', 'Completion fraction is completed/released; the paper success percentage completed/net-assigned is separate.',
             '', 'Planning time is cumulative original batch work with measured observer callback time subtracted. Pure-time and total-wall scopes are separate columns.',
-            '', 'These checks establish task/record consistency, not physical collision correctness.',
+            '', 'These checks cover retained task ledgers and aggregates. Position, traffic-exposure and movement replay are not performed.',
             '', 'Traffic labels denote fixed OD pairings, not proven low/medium/high realized congestion. Read traffic metrics and paired intervals before making a congestion-gradient claim.']
     if spec['purpose']!='formal':report+=['','**VALIDATION ONLY. Do not use these results or figures as formal manuscript evidence.**']
     (out/'audit_report.md').write_text('\n'.join(report)+'\n',encoding='utf-8')

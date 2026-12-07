@@ -1,6 +1,5 @@
-from collections import defaultdict,OrderedDict
+from collections import defaultdict
 from typing import Dict, List, Tuple, Set
-import json
 
 class TicketManager:
     def __init__(self):
@@ -9,61 +8,6 @@ class TicketManager:
         self.agv_reservations = defaultdict(set)  # ✨ 新增反向索引 {agv_id: set( (node, t) 或 ('edge', ...) )}
         self.committed_reservations = {} #已确认的路径的预约
 
-    def save_current_reservations_by_agv(self, filename='final_reservations_by_agv.json'):
-        """
-        所有AGV规划完成后调用
-        将当前所有预约按 AGV ID 分组，输出到JSON
-        """
-        # 使用 OrderedDict 确保 AGV ID 有序
-        agv_reservations = OrderedDict()
-
-        # 1. 收集 node_reservations
-        for (x, y), t in self.node_reservations.keys():
-            agv_dict = self.node_reservations[(x, y), t]
-            for agv_id, priority in agv_dict.items():
-                if agv_id not in agv_reservations:
-                    agv_reservations[agv_id] = []
-
-                agv_reservations[agv_id].append({
-                    "type": "node",
-                    "position": [float(x), float(y)],
-                    "time": float(t),
-                    "priority": priority
-                })
-
-        # 2. 收集 edge_reservations
-        for (x1, y1), (x2, y2), t in self.edge_reservations.keys():
-            agv_dict = self.edge_reservations[((x1, y1), (x2, y2), t)]
-            for agv_id, priority in agv_dict.items():
-                if agv_id not in agv_reservations:
-                    agv_reservations[agv_id] = []
-
-                agv_reservations[agv_id].append({
-                    "type": "edge",
-                    "from": [float(x1), float(y1)],
-                    "to": [float(x2), float(y2)],
-                    "time": float(t),
-                    "priority": priority
-                })
-
-        # 3. 按 AGV ID 排序，并为每个 AGV 的预约按时间排序
-        result = []
-        for agv_id in sorted(agv_reservations.keys()):
-            reservations = agv_reservations[agv_id]
-            # 按时间排序，便于观察
-            reservations.sort(key=lambda x: x["time"])
-            result.append({
-                "agv_id": agv_id,
-                "reservations": reservations
-            })
-
-        # 4. 保存到文件
-        with open(filename, 'w', encoding='utf-8') as f:
-            json.dump(result, f, ensure_ascii=False, indent=2)
-
-        print(f"✅ 按 AGV 分组的预约已保存到: {filename}")
-        for item in result:
-            print(f"   AGV{item['agv_id']}: {len(item['reservations'])} 个预约")
 
     def reserve(self, agv_id, reservations, priority):
         """

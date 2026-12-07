@@ -25,7 +25,7 @@ These commands validate code and figure files and analyze saved results; they do
 
 The current `figures/` directory contains 15 submission PDFs. To regenerate plots from saved results, use the commands in [REPRODUCIBILITY.md](REPRODUCIBILITY.md). Plotting scripts retain their existing output names and can produce additional files; they do not automatically reproduce the selection and filenames of the submission PDFs. Use a working copy for replotting. The current file mapping is in [docs/FIGURE_TABLE_MAP.md](docs/FIGURE_TABLE_MAP.md).
 
-For R2.07, the plotting entry point uses the saved core CSV results when the larger payload archive is unavailable.
+For R2.07, the plotting entry point analyzes the supplied 240 core CSV result rows.
 
 To run an individual experiment, follow the README in its directory under `experiments/revision/`. Experiment entry points are separate from the saved-result analysis commands above.
 

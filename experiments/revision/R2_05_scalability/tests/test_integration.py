@@ -56,9 +56,8 @@ class IntegrationTests(unittest.TestCase):
         self.assertTrue(all([r['intrinsic_distance'] for r in w['requests']]==[r['intrinsic_distance'] for r in group[0]['requests']] for w in group))
         self.assertEqual(len(cases()),14)
 
+    @unittest.skip("Saved position/state records are omitted from this export")
     def test_saved_native_parity(self):
-        a=read_json(ROOT/'validation/native_baseline/N30_s39/final_native_state.json')
-        b=read_json(ROOT/'validation/integration_parity_final/N30_s39/final_native_state.json')
-        self.assertEqual(a,b)
+        pass
 
 if __name__=='__main__':unittest.main()

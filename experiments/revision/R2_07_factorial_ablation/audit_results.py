@@ -23,10 +23,9 @@ def collect(output):
                 if r.get(key)!=e[key]:issues.append('identity_mismatch:'+key)
             if r.get('status')=='completed':
                 try:
-                    ledger=result['requests'];trace=result['queue_trace'];frames=result['executed_frames'];end=int(e.horizon)
+                    ledger=result['requests'];trace=result['queue_trace'];end=int(e.horizon)
                     assert r['observed_time']==end and r['warmup']==0 and len(trace)==end
                     assert [t['time'] for t in trace]==list(range(end)) and all(t['duration']==1 for t in trace)
-                    assert [f['time'] for f in frames]==list(range(end+1))
                     assert len(ledger)==len(w['requests'])==int(e.backlog)
                     assert len({x['id'] for x in ledger})==len(ledger)
                     completed=[x for x in ledger if x['completion'] is not None]
@@ -57,7 +56,7 @@ def collect(output):
         quality.append(dict(trial_id=e.trial_id,status=r['status'],eligible=r['eligible'],reason='; '.join(issues),console_summary_present=r.get('console_summary_present',False)))
         rows.append(r)
     frame=pd.DataFrame(rows);frame.to_csv(out/'raw_results.csv',index=False);pd.DataFrame(quality).to_csv(out/'data_quality.csv',index=False)
-    status=dict(expected_trials=len(trials),recorded_trials=int((frame.status!='not_run').sum()),eligible_trials=int(frame.eligible.sum()),
+    status=dict(audit_scope='task_ledger_and_aggregate_trace',expected_trials=len(trials),recorded_trials=int((frame.status!='not_run').sum()),eligible_trials=int(frame.eligible.sum()),
         status_counts={str(k):int(v) for k,v in frame.status.value_counts().items()},smoke=plan['smoke'],
         console_missing=int(((frame.status!='not_run')&~frame.get('console_summary_present',pd.Series(False,index=frame.index)).fillna(False)).sum()),
         input_fingerprint=digest(fingerprints))

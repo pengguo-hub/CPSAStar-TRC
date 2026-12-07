@@ -52,7 +52,7 @@ def worker(args):
         hashes = source_audit()
         write_json(out / 'source_verification.json', hashes)
         if not all(row['matches'] for row in hashes):
-            raise RuntimeError('Vendored source differs from the recorded original ZIP bytes')
+            raise RuntimeError('Vendored source differs from the delivered source manifest')
         (grid, agv_info, positions, queue), planner_class, paths = build_original_inputs(args.fleet, args.seed)
         original_tasks = list(queue)
         inputs = dict(grid=grid.grid.tolist(), width=grid.width, height=grid.height,
@@ -113,12 +113,6 @@ def worker(args):
         print(meta['error'], flush=True)
         return 130 if isinstance(exc, KeyboardInterrupt) else 1
     finally:
-        if planner is not None:
-            write_json(out / 'final_native_state.json', dict(
-                current_time=planner.current_time, completed_tasks=planner.completed_tasks,
-                agv_tasks=planner.agv_tasks, task_queue=list(planner.task_queue),
-                agv_positions=planner.agv_positions,
-                total_assigned_tasks=planner.total_assigned_tasks))
         write_json(out / 'native_result.json', meta)
 
 
@@ -139,7 +133,7 @@ def main():
                   parent_pid=os.getpid(), fleet=args.fleet, seed=args.seed,
                   prepare_only=args.prepare_only, trial_wall_timeout=None)
     write_json(args.output / 'status.json', status)
-    cmd = [sys.executable, '-u', str(Path(__file__).resolve()), '--_worker',
+    cmd = [sys.executable, '-u', '-m', 'experiments.revision.R2_05_scalability.run_baseline', '--_worker',
            '--fleet', str(args.fleet), '--seed', str(args.seed), '--output', str(args.output)]
     if args.prepare_only:
         cmd.append('--prepare-only')

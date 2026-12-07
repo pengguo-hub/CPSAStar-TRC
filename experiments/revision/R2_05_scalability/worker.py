@@ -2,7 +2,7 @@
 import argparse,platform,sys,time,traceback
 from pathlib import Path
 import numpy as np
-from experiments.revision.R2_05_scalability.common import ROOT, read_json, write_json, execution_hash, execution_sources, native_state
+from experiments.revision.R2_05_scalability.common import ROOT, read_json, write_json, execution_hash, execution_sources
 from experiments.revision.R2_05_scalability.original_runtime import load_original, source_audit
 from experiments.revision.R2_05_scalability.protocol import geometry
 from experiments.revision.R2_05_scalability.recorder import Recorder
@@ -29,9 +29,7 @@ def execute(job):
         row.update(native_loop_wall_seconds=loop_wall,native_assignment_seconds=p.total_assignment_time,
             original_formula_pure_seconds=loop_wall-p.total_assignment_time,
             observer_adjusted_pure_seconds=loop_wall-p.total_assignment_time-(recorder.overhead_seconds-recorder.callback_seconds.get('on_assignment',0.)),
-            purpose=job['purpose'],execution_hash=execution_hash(),workload_hash=w['workload_hash'],
-            native_state_hash=__import__('common').digest(native_state(p)))
-        write_json(out/'final_native_state.json',native_state(p))
+            purpose=job['purpose'],execution_hash=execution_hash(),workload_hash=w['workload_hash'])
     except BaseException:
         row=dict(status='recording_error',eligible=False,case=w['case']['name'],seed=w['seed'],observed_time=p.current_time,
                  purpose=job['purpose'],execution_hash=execution_hash(),workload_hash=w['workload_hash'])

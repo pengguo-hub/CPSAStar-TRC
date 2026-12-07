@@ -7,8 +7,6 @@ Two contrasts are kept distinct:
 1. **Mode contrast:** within a map, fleet, arm and seed, compare intermediate or shared OD modes against dispersed. This evaluates the operational consequences of changing a geometry-defined input characteristic while holding the endpoint marginals and each request's loaded shortest distance fixed.
 2. **Algorithm contrast:** within a map, fleet, OD mode and seed, compare Full against Control. This evaluates the original two soft congestion terms under exactly matched exogenous workloads.
 
-Neither contrast establishes that the static score equals realized congestion. In particular, the static score cannot decrease from Control to Full because it is an identical precomputed input for the two arms. No post-run trajectory congestion measure is used as this study's explanatory variable.
-
 ## Frozen matrix and protocol
 
 STANDARD: 30/50 AGVs; FRANSEN: 100/200; RING: 80/160. Three modes per map, two arms, formal seeds39–43, smoke seeds7–8. Each trial receives3000 tasks at t=0, keeps the original lifelong assignment/replanning loop and stops at500 simulation steps. There is no arrival rate, warmup, artificial trial timeout, active MAX_EXPAND cap, forced route or new lifelong engine. AGV speed is1 grid edge per step, as in the supplied baseline. A remaining backlog at500 is an observed outcome, not a failed trial.

@@ -19,6 +19,3 @@ def execution_sources():
 
 def execution_hash():return digest(execution_sources())
 
-def native_state(p):
-    return dict(current_time=p.current_time,completed_tasks=p.completed_tasks,agv_tasks=p.agv_tasks,
-                task_queue=list(p.task_queue),agv_positions=p.agv_positions,total_assigned_tasks=p.total_assigned_tasks)

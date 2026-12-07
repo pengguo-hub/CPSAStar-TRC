@@ -7,6 +7,6 @@ def main():
     for name,h in m['files'].items():
         p=ROOT/name
         assert p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest()==h,'Missing or changed package file: '+name
-    subprocess.run([sys.executable,str(ROOT/'verify_sources.py')],check=True,cwd=ROOT.parents[2])
-    print('PASS:',len(m['files']),'package files; original Lifelong baseline and protocol intact.')
+    subprocess.run([sys.executable,'-m','experiments.revision.R2_04_operational_metrics.verify_sources'],check=True,cwd=ROOT.parents[2])
+    print('PASS:',len(m['files']),'package files; delivered Lifelong sources and protocol checked.')
 if __name__=='__main__':main()

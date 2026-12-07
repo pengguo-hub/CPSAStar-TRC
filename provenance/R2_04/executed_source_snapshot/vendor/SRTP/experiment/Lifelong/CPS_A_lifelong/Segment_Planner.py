@@ -188,47 +188,6 @@ class SegmentPlanner:
                     # 预约从 node 到 next_node 的边，时间是移动开始时间 t
                     reservations.append(('edge', node[0], node[1], next_node[0], next_node[1], t))
 
-        # # 2. 🔥 将原始预约转换为可读格式并保存到文件（追加模式）
-        # raw_log_file = 'F:/PythonFiles/pythonProject/SRTP/experiment/raw_reservations_per_agv.jsonl'  # .jsonl 表示每行一个JSON对象
-        # try:
-        #     with open(raw_log_file, 'a', encoding='utf-8') as f:  # 'a' 是追加模式
-        #         # 构建本次预约的记录
-        #         record = {
-        #             "agv_id": agv_id,
-        #             "path": [list(p) for p in path],  # 转为 list 以便 JSON 序列化
-        #             "times": [float(t) for t in times],
-        #             "raw_reservations": []
-        #         }
-        #
-        #         # 转换 reservations 为结构化字典
-        #         for item in reservations:
-        #             if isinstance(item[0], tuple):  # 是 node 预约 ( (x,y), t )
-        #                 node, t_val = item
-        #                 record["raw_reservations"].append({
-        #                     "type": "node",
-        #                     "position": [float(node[0]), float(node[1])],
-        #                     "time": float(t_val)
-        #                 })
-        #             elif item[0] == 'edge':  # 是 edge 预约 ('edge', x1, y1, x2, y2, t)
-        #                 _, x1, y1, x2, y2, t_val = item
-        #                 record["raw_reservations"].append({
-        #                     "type": "edge",
-        #                     "from": [float(x1), float(y1)],
-        #                     "to": [float(x2), float(y2)],
-        #                     "time": float(t_val)
-        #                 })
-        #
-        #         # 按时间排序，便于观察
-        #         record["raw_reservations"].sort(key=lambda x: x["time"])
-        #
-        #         # 写入一行 JSON
-        #         f.write(json.dumps(record, ensure_ascii=False) + '\n')
-        #
-        #     # print(f"📝 AGV {agv_id} 的原始预约已追加保存到 {raw_log_file}")
-        #
-        # except Exception as e:
-        #     print(f"❌ 保存原始预约日志失败: {e}")
-
         return self.ticket_manager.reserve(agv_id, reservations, priority)
 
     def _heuristic(self, node, goal, arrival_time, priority):

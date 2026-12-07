@@ -38,9 +38,10 @@
     {
       "path": "../../../provenance/experiment_records/R2_07_factorial_ablation/original/CPS_A_lifelong/Segment_Planner.py",
       "entry": "experiment/Lifelong/CPS_A_lifelong/Segment_Planner.py",
-      "sha256": "ef9085c90759572c963bba8058a5c0a58f653f3f9ef99eb812e5506635b2e798",
-      "old_snapshot_matches": true,
-      "supplied_source_sha256": "ef9085c90759572c963bba8058a5c0a58f653f3f9ef99eb812e5506635b2e798"
+      "sha256": "c35716e65f54dba9ad55a8158d9f8a799b23c9feaa5368ac44c5de32b9498c31",
+      "old_snapshot_matches": false,
+      "supplied_source_sha256": "ef9085c90759572c963bba8058a5c0a58f653f3f9ef99eb812e5506635b2e798",
+      "source_snapshot_sha256": "ef9085c90759572c963bba8058a5c0a58f653f3f9ef99eb812e5506635b2e798"
     },
     {
       "path": "../../../provenance/experiment_records/R2_07_factorial_ablation/original/CPS_A_lifelong/test_lifelong.py",
@@ -52,9 +53,10 @@
     {
       "path": "../../../provenance/experiment_records/R2_07_factorial_ablation/original/CPS_A_lifelong/Ticket_Manager.py",
       "entry": "experiment/Lifelong/CPS_A_lifelong/Ticket_Manager.py",
-      "sha256": "3dbdffae675185635b76eadedb8c02157b19d1b980da8eb74f34dabe20458fe2",
-      "old_snapshot_matches": true,
-      "supplied_source_sha256": "3dbdffae675185635b76eadedb8c02157b19d1b980da8eb74f34dabe20458fe2"
+      "sha256": "9c04acd91d7c54d0a0ca314134cd20863486a8571a98cd4a9c077890c2ab974b",
+      "old_snapshot_matches": false,
+      "supplied_source_sha256": "3dbdffae675185635b76eadedb8c02157b19d1b980da8eb74f34dabe20458fe2",
+      "source_snapshot_sha256": "3dbdffae675185635b76eadedb8c02157b19d1b980da8eb74f34dabe20458fe2"
     },
     {
       "path": "../../../provenance/experiment_records/R2_07_factorial_ablation/original/CPS_A_lifelong/__init__.py",
@@ -107,13 +109,15 @@
     },
     {
       "path": "CPS_A_lifelong/Segment_Planner.py",
-      "sha256": "30a5af01384919169ffc6288a150e8c9ecab6ec50296a62501749386ea25c5ec",
-      "supplied_source_sha256": "5dab7c448f50f8c59cab3b4e852400fd42cda5f7ad2db09b49e3936e7bda44a6"
+      "sha256": "6f95d622596f4e13b568cf583d9e569423238d355cf34476637cd1481aef4ef1",
+      "supplied_source_sha256": "5dab7c448f50f8c59cab3b4e852400fd42cda5f7ad2db09b49e3936e7bda44a6",
+      "source_snapshot_sha256": "30a5af01384919169ffc6288a150e8c9ecab6ec50296a62501749386ea25c5ec"
     },
     {
       "path": "CPS_A_lifelong/Ticket_Manager.py",
-      "sha256": "3dbdffae675185635b76eadedb8c02157b19d1b980da8eb74f34dabe20458fe2",
-      "supplied_source_sha256": "3dbdffae675185635b76eadedb8c02157b19d1b980da8eb74f34dabe20458fe2"
+      "sha256": "9c04acd91d7c54d0a0ca314134cd20863486a8571a98cd4a9c077890c2ab974b",
+      "supplied_source_sha256": "3dbdffae675185635b76eadedb8c02157b19d1b980da8eb74f34dabe20458fe2",
+      "source_snapshot_sha256": "3dbdffae675185635b76eadedb8c02157b19d1b980da8eb74f34dabe20458fe2"
     },
     {
       "path": "CPS_A_lifelong/__init__.py",
@@ -147,8 +151,9 @@
     },
     {
       "path": "audit_results.py",
-      "sha256": "5d530cbee4ba63b43addf5c7330a7ed7169572a1eddc05d2f9a3f0f6f20f8888",
-      "supplied_source_sha256": "af737f5151bac0b40eba76dd72056a8bec7c5dc8b75120295b66548ba7016c33"
+      "sha256": "e0ede58ec66dca8dacf547ba1ae00e04d54fcc89ab97cee3c45d839030167a9a",
+      "supplied_source_sha256": "af737f5151bac0b40eba76dd72056a8bec7c5dc8b75120295b66548ba7016c33",
+      "source_snapshot_sha256": "5d530cbee4ba63b43addf5c7330a7ed7169572a1eddc05d2f9a3f0f6f20f8888"
     },
     {
       "path": "configs/experiment.json",
@@ -162,8 +167,9 @@
     },
     {
       "path": "observations.py",
-      "sha256": "9d58f820a75ef0ad14d70a8b72d207b589e081d75c789b3710d62a7dcf65d079",
-      "supplied_source_sha256": "ad669a9bed2d6721e335c8bffa7cc31be6eaca82892770ea6692849dd4dffe8f"
+      "sha256": "ea1f90e3d9dd53417eba459fe3dc6e430d182c8b613f25eff72795c46d5004f4",
+      "supplied_source_sha256": "ad669a9bed2d6721e335c8bffa7cc31be6eaca82892770ea6692849dd4dffe8f",
+      "source_snapshot_sha256": "9d58f820a75ef0ad14d70a8b72d207b589e081d75c789b3710d62a7dcf65d079"
     },
     {
       "path": "../../../provenance/experiment_records/R2_07_factorial_ablation/original/CPS_A_lifelong/Conflict_Field_Updater.py",
@@ -172,13 +178,15 @@
     },
     {
       "path": "../../../provenance/experiment_records/R2_07_factorial_ablation/original/CPS_A_lifelong/Segment_Planner.py",
-      "sha256": "ef9085c90759572c963bba8058a5c0a58f653f3f9ef99eb812e5506635b2e798",
-      "supplied_source_sha256": "ef9085c90759572c963bba8058a5c0a58f653f3f9ef99eb812e5506635b2e798"
+      "sha256": "c35716e65f54dba9ad55a8158d9f8a799b23c9feaa5368ac44c5de32b9498c31",
+      "supplied_source_sha256": "ef9085c90759572c963bba8058a5c0a58f653f3f9ef99eb812e5506635b2e798",
+      "source_snapshot_sha256": "ef9085c90759572c963bba8058a5c0a58f653f3f9ef99eb812e5506635b2e798"
     },
     {
       "path": "../../../provenance/experiment_records/R2_07_factorial_ablation/original/CPS_A_lifelong/Ticket_Manager.py",
-      "sha256": "3dbdffae675185635b76eadedb8c02157b19d1b980da8eb74f34dabe20458fe2",
-      "supplied_source_sha256": "3dbdffae675185635b76eadedb8c02157b19d1b980da8eb74f34dabe20458fe2"
+      "sha256": "9c04acd91d7c54d0a0ca314134cd20863486a8571a98cd4a9c077890c2ab974b",
+      "supplied_source_sha256": "3dbdffae675185635b76eadedb8c02157b19d1b980da8eb74f34dabe20458fe2",
+      "source_snapshot_sha256": "3dbdffae675185635b76eadedb8c02157b19d1b980da8eb74f34dabe20458fe2"
     },
     {
       "path": "../../../provenance/experiment_records/R2_07_factorial_ablation/original/CPS_A_lifelong/__init__.py",
@@ -292,13 +300,15 @@
     },
     {
       "path": "tools/verify_package.py",
-      "sha256": "7f921173c58af668f8bb3d236b754a74d69adacfae07265bf5b6addee3a8c102",
-      "supplied_source_sha256": "7f921173c58af668f8bb3d236b754a74d69adacfae07265bf5b6addee3a8c102"
+      "sha256": "dbeebc91e89d2280dcb10b8d6fd2c0be6826e6d88a7dc399427510ce82cb53e0",
+      "supplied_source_sha256": "7f921173c58af668f8bb3d236b754a74d69adacfae07265bf5b6addee3a8c102",
+      "source_snapshot_sha256": "7f921173c58af668f8bb3d236b754a74d69adacfae07265bf5b6addee3a8c102"
     },
     {
       "path": "verify_sources.py",
-      "sha256": "92e64f6c065c00c577460dd077da276f114cd3bfcf9880df311044f36f8b3c3b",
-      "supplied_source_sha256": "6fcd796c113d39298ad74e685e8e075571d5f375ada8277e8a9eeb3b64efaf4e"
+      "sha256": "6a3ad9d942e60af0c164ce7df95b6422cf5a68e7406ddfc96e1ac7ea651f34a3",
+      "supplied_source_sha256": "6fcd796c113d39298ad74e685e8e075571d5f375ada8277e8a9eeb3b64efaf4e",
+      "source_snapshot_sha256": "92e64f6c065c00c577460dd077da276f114cd3bfcf9880df311044f36f8b3c3b"
     },
     {
       "path": "worker.py",
@@ -311,7 +321,8 @@
       "supplied_source_sha256": "675178a78132f69891dd0faa7eac148ff4d862264d637eac2d52195a417c635b"
     }
   ],
-  "execution_hash": "cd1f6f6edeb512b85ce8acd71b22d0d50adff37fee6cc8e85e8a5fff24b6bc0c",
+  "execution_hash": "36286178dacf918d12945f0437e720d91e282607f6edd8453a4d257c4b9854d9",
   "historical_execution_hash": "fbfd4c06bf5e5fed9467d6e4ab4b1cf3ed7149ab066e314b90808495422d4a43",
-  "public_repackaging_hash_not_historical_run": true
+  "source_snapshot_execution_hash": "cd1f6f6edeb512b85ce8acd71b22d0d50adff37fee6cc8e85e8a5fff24b6bc0c",
+  "export_scope": "Packaged source identity"
 }

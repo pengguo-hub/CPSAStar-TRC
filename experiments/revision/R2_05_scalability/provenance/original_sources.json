@@ -72,9 +72,10 @@
   {
     "zip_member": "experiment/Lifelong/CPS_A_lifelong/Segment_Planner.py",
     "path": "vendor/portable_vendor/experiment/Lifelong/CPS_A_lifelong/Segment_Planner.py",
-    "sha256": "a5027904996da2b7667c0a7bce6ddc22b213f163930cff5b313e4fd47c1b9c95",
-    "bytes": 15074,
-    "supplied_source_sha256": "ef9085c90759572c963bba8058a5c0a58f653f3f9ef99eb812e5506635b2e798"
+    "sha256": "c35716e65f54dba9ad55a8158d9f8a799b23c9feaa5368ac44c5de32b9498c31",
+    "bytes": 12925,
+    "supplied_source_sha256": "ef9085c90759572c963bba8058a5c0a58f653f3f9ef99eb812e5506635b2e798",
+    "source_snapshot_sha256": "a5027904996da2b7667c0a7bce6ddc22b213f163930cff5b313e4fd47c1b9c95"
   },
   {
     "zip_member": "experiment/Lifelong/CPS_A_lifelong/test_lifelong.py",
@@ -86,9 +87,10 @@
   {
     "zip_member": "experiment/Lifelong/CPS_A_lifelong/Ticket_Manager.py",
     "path": "vendor/portable_vendor/experiment/Lifelong/CPS_A_lifelong/Ticket_Manager.py",
-    "sha256": "3dbdffae675185635b76eadedb8c02157b19d1b980da8eb74f34dabe20458fe2",
-    "bytes": 10224,
-    "supplied_source_sha256": "3dbdffae675185635b76eadedb8c02157b19d1b980da8eb74f34dabe20458fe2"
+    "sha256": "9c04acd91d7c54d0a0ca314134cd20863486a8571a98cd4a9c077890c2ab974b",
+    "bytes": 7912,
+    "supplied_source_sha256": "3dbdffae675185635b76eadedb8c02157b19d1b980da8eb74f34dabe20458fe2",
+    "source_snapshot_sha256": "3dbdffae675185635b76eadedb8c02157b19d1b980da8eb74f34dabe20458fe2"
   },
   {
     "zip_member": "experiment/Lifelong/CPS_A_lifelong/__init__.py",

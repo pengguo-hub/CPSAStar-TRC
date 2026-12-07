@@ -128,7 +128,7 @@ def load_and_audit(src: Path, out: Path):
         'source_raw_csv_sha256':csv_hashes,
         'seed_completion_status':{str(k):v for k,v in statuses.items()},
         'decision':'All 240 eligible raw_results.csv rows are used. Three unreadable final run JSON members do not remove their complete, eligible aggregate CSV rows. The other 237 JSON rows match CSV values for all checked metrics.',
-        'limitations':'For the three unreadable JSON members, request-level event/trajectory payloads cannot be independently re-read from this archive. Their aggregate metrics are retained from the source raw_results.csv and are marked completed/eligible in the archived data_quality.csv and completion_status.json.'
+        'limitations':'For the three unreadable JSON members, request-level event payloads cannot be independently re-read from this archive. Their aggregate metrics are retained from the source raw_results.csv and are marked completed/eligible in the archived data_quality.csv and completion_status.json.'
     }
     (out/'R2_07_source_audit.json').write_text(json.dumps(audit,indent=2),encoding='utf-8')
     return zf, plan, df, audit

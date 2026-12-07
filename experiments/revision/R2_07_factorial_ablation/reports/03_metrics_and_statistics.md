@@ -23,11 +23,9 @@
 
 waiting_time 和 flow_time 条件于“该组合完成了哪些请求”，受完成样本选择影响。主结果必须同时查看 completion_fraction、未完成数以及全到达队列的受限指标。此设计不通过选择任务子集来隐藏拥堵或失败。
 
-S0 输出 raw counts，S1 输出平滑值：source_field_exposure 的数值尺度随 S 改变，所以跨 S 的 field 减少本身不能证明实际拥堵改善。raw_slot exposure 的测量接口一致，但其预约轨迹仍受规划决策影响。四个独立交通结果是判断组件收益的主要依据。未增加物理碰撞验证，不能由这些指标声称已验证物理安全。
-
 ## 配对与推断
 
-每张地图分别分析，独立统计单位是 seed。每个对比先在 seed 内形成一个数值，然后才跨 30 个 seeds 估计均值、SD、95% Student t CI。另保存 10,000 次 percentile bootstrap CI 作为敏感性结果，bootstrap 对完整的 seed 差值重采样。
+每张地图分别分析，独立统计单位是 seed。每个对比先在 seed 内形成一个数值，然后才跨可用的独立 seeds 估计均值、SD、95% Student t CI；当前提交的数据为 seeds 42–46（5 个），默认完整计划为 30 个。另保存 10,000 次 percentile bootstrap CI 作为敏感性结果，bootstrap 对完整的 seed 差值重采样。
 
 主效应：对某因素 on−off 在另外 3 因素的 8 个 matched pairs 上等权平均；该 seed 的 16 个必要 cell 必须完整。二阶交互：(11−10−01+00) 在其余因素的 4 个配置上平均；本包采用完整 difference-of-differences 尺度，不是回归模型 ±1 编码下缩小四倍的系数。条件主效应按另两个因素的 4 个配对平均，需要 8 个 cell。
 

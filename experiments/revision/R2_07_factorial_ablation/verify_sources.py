@@ -30,7 +30,7 @@ def verify():
         module=importlib.import_module(__package__+'.CPS_A_lifelong.'+name)
         actual=Path(module.__file__).resolve();assert actual==ROOT/'CPS_A_lifelong'/f'{name}.py'
         imports[name]=str(actual.relative_to(ROOT))
-    # Inspect executable AST; dormant original comments/constants are preserved.
+    # Inspect executable AST; planner functions and constants are checked.
     forbidden={'set_persistent_hold','reserve_with_terminal_hold','_has_static_route_around_active_holds','alarm','setitimer','wait_for','terminate_after','physical_valid','node_collision_pairs','reverse_edge_pairs'}
     paths=[*ROOT.glob('*.py'),*(ROOT/'CPS_A_lifelong').glob('*.py')]
     for path in paths:

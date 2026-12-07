@@ -12,6 +12,3 @@ def write_json(path,value):
 
 def read_json(path):return json.loads(Path(path).read_text(encoding='utf-8'))
 
-def native_state(p):
-    return dict(current_time=p.current_time,completed_tasks=p.completed_tasks,agv_tasks=p.agv_tasks,
-                task_queue=list(p.task_queue),agv_positions=p.agv_positions,total_assigned_tasks=p.total_assigned_tasks)

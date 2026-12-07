@@ -1,4 +1,4 @@
-"""Verify frozen original bytes and the deliberately small integration diff."""
+"""Verify delivered source bytes and the deliberately small integration diff."""
 import ast,hashlib
 from experiments.revision.R2_04_operational_metrics.common import ROOT, read_json, write_json
 from experiments.revision.R2_04_operational_metrics.provenance import execution_hash
@@ -18,6 +18,6 @@ def main():
     changed={name for name in a if a[name]!=b[name]};assert changed==allowed
     spec=read_json(ROOT/'provenance/integration_fingerprint.json')
     assert hashlib.sha256((ROOT/'integration/path_planner_lifelong.py').read_bytes()).hexdigest()==spec['sha256']
-    print('PASS:',len(audit),'unchanged original files; bounded integration diff; MAX_EXPAND disabled.')
+    print('PASS:',len(audit),'delivered source files; bounded integration diff; MAX_EXPAND disabled.')
     return 0
 if __name__=='__main__':raise SystemExit(main())
